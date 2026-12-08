@@ -1,10 +1,18 @@
 const mongoose = require('mongoose');
+const EMAIL_REGEX = /^(?=[^@]*[A-Za-z])[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const customerSchema = new mongoose.Schema({
   name: { type: String, required: [true, 'Name is required'] },
-  email: { type: String, required: [true, 'Email is required'], unique: true, lowercase: true, trim: true },
+  email: {
+    type: String,
+    required: [true, 'Email is required'],
+    unique: true,
+    lowercase: true,
+    trim: true,
+    match: [EMAIL_REGEX, 'Email must be valid and include a letter before @']
+  },
   password: { type: String, required: [true, 'Password is required'], select: false },
-  phone: { type: String, default: '' },
+  phone: { type: String, required: [true, 'Phone number is required'], trim: true },
   role: { type: String, enum: ['customer', 'agent', 'admin'], default: 'customer' }
 }, { timestamps: true });
 

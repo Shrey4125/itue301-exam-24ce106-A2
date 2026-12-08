@@ -16,13 +16,15 @@ Create an agent account through sign-up, then set its `role` to `"agent"` direct
 
 The agent queue uses `GET /api/v1/parcels/agent/queue`. Status changes use `PATCH /api/v1/parcels/:id/status` with the next allowed status in the request body. Both actions require an agent JWT.
 
+Sign-up and login validate email format and require at least one letter before `@`. Sign-up passwords must be at least 8 characters with uppercase, lowercase, a number, and a symbol. Passwords are bcrypt-hashed before storage; login checks the submitted password against the stored hash.
+
 ## MongoDB Connection and Schemas
 
 Install and start MongoDB locally, or create an Atlas database. Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI` to the connection URI for the `swiftparcel` database. The backend loads this value with `dotenv` and connects through `mongoose.connect()` before it starts listening on `PORT`. Keep `.env` local and untracked.
 
 The Mongoose models are in `backend/models/`:
 
-- `Customer`: required name, unique lowercase email, password excluded from normal queries, and a role enum.
+- `Customer`: required name and phone, unique lowercase validated email, password excluded from normal queries, and a role enum.
 - `Hub`: required name, city, and six-digit pincode, with an operational flag.
 - `Parcel`: customer and hub references, validated weight and service/status enums, a unique tracking ID, and a non-negative charge.
 
