@@ -13,8 +13,17 @@
 
 Create an agent account directly in MongoDB and set `role: "agent"`; the register endpoint always creates `customer` accounts.
 
-## MongoDB Setup
-Install and run MongoDB locally, or use MongoDB Atlas. Set `MONGO_URI` in `backend/.env`, then run `npm run seed` from `backend` to add three hubs.
+## MongoDB Connection and Schemas
+
+Install and start MongoDB locally, or create an Atlas database. Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI` to the connection URI for the `swiftparcel` database. The backend loads this value with `dotenv` and connects through `mongoose.connect()` before it starts listening on `PORT`. Keep `.env` local and untracked.
+
+The Mongoose models are in `backend/models/`:
+
+- `Customer`: required name, unique lowercase email, password excluded from normal queries, and a role enum.
+- `Hub`: required name, city, and six-digit pincode, with an operational flag.
+- `Parcel`: customer and hub references, validated weight and service/status enums, a unique tracking ID, and a non-negative charge.
+
+All three schemas use timestamps. Parcels also have a `{ customerId: 1, createdAt: -1 }` index for a customer's newest-first parcel list. Run `npm run seed` from `backend` to add three sample hubs; the seed script replaces the existing hub records.
 
 ## Richardson Maturity Model
 The API reaches Level 2: it uses resource-oriented REST endpoints and standard HTTP methods/status codes. It does not add HATEOAS links, so it remains below Level 3.
