@@ -1,0 +1,48 @@
+# SwiftParcel Courier Booking & Tracking System
+
+## Run
+### Backend
+1. Start MongoDB locally or provide an Atlas URI.
+2. Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI`, `JWT_SECRET`, and `PORT`.
+3. Run `cd backend && npm install && npm run seed && npm start`.
+4. The backend starts with `node server.js` or `npm start` on `http://localhost:5000`.
+
+### Frontend
+1. Copy `frontend/.env.example` to `frontend/.env`.
+2. Run `cd frontend && npm install && npm run dev`.
+
+Create an agent account directly in MongoDB and set `role: "agent"`; the register endpoint always creates `customer` accounts.
+
+## MongoDB Setup
+Install and run MongoDB locally, or use MongoDB Atlas. Set `MONGO_URI` in `backend/.env`, then run `npm run seed` from `backend` to add three hubs.
+
+## Richardson Maturity Model
+The API reaches Level 2: it uses resource-oriented REST endpoints and standard HTTP methods/status codes. It does not add HATEOAS links, so it remains below Level 3.
+
+## Main JS Bundle and Lazy Loading
+Run `npm run build` in `frontend`. Vite produces a separate chunk for `AgentPanel` when `/agent` is visited.
+
+| Build | Main JS bundle |
+|---|---|
+| Before lazy loading | 265.07 kB |
+| After lazy loading | 266.70 kB (main); 0.24 kB separate `AgentPanel` chunk |
+
+Capture and include screenshots of the build chunk and Slow 3G DevTools Network request for submission.
+
+## Hub Cache Measurements
+Use Postman, first GET `/api/v1/hubs` for 3 MISS results, then 3 HIT results. Add `X-Cache` observations.
+
+| Request | MISS response time (ms) | HIT response time (ms) |
+|---|---:|---:|
+| 1 |  |  |
+| 2 |  |  |
+| 3 |  |  |
+| Average |  |  |
+
+HIT responses should normally be faster because hubs are read from `node-cache` instead of MongoDB.
+
+## Database Error Evidence
+The global error handler maps duplicate email/code 11000 to HTTP 409, Mongoose validation to HTTP 400 with message lists, and CastError/invalid ObjectIds to HTTP 400.
+
+## Scaling Analysis
+With three backend instances behind a load balancer, `node-cache` is instance-local: each instance has a different cache, misses and hub invalidations are inconsistent across instances. Replace it with shared Redis for one TTL cache and cache invalidation. The in-process `EventEmitter` is also lost across processes and cannot guarantee delivery. Replace it with a durable broker such as RabbitMQ or Kafka, plus a worker or notification service. Stateless API design should keep process-local state out of backend instances and persist shared coordination externally.
