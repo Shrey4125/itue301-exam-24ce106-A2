@@ -15,6 +15,7 @@ SwiftParcel Courier Booking & Tracking System (ITUE301 Set A)
 - Shared custom EventEmitter parcel-booked event and asynchronous notification listener.
 - Seed script for three hubs.
 - Refined the frontend visual system: responsive login landing/sign-in layout, branded active navigation, structured booking and pricing panels, parcel status cards, and loading/empty states.
+- Added a public sign-up page connected to `POST /api/v1/auth/register`; it validates matching passwords and sends new customers to sign-in after registration.
 - Verified the redesigned frontend production build and checked the booking page at mobile width without horizontal overflow.
 
 ## Environment

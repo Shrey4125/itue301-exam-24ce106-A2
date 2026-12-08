@@ -4,12 +4,14 @@ import { AuthProvider } from './components/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import NavBar from './components/NavBar';
 import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 export default function App() {
   return <AuthProvider><BrowserRouter><NavBar /><Routes>
     <Route path="/" element={<LoginPage />} />
+    <Route path="/signup" element={<SignupPage />} />
     <Route path="/book" element={<ProtectedRoute><BookParcelPage /></ProtectedRoute>} />
     <Route path="/my-parcels" element={<ProtectedRoute><MyParcelsPage /></ProtectedRoute>} />
     <Route path="/agent" element={<ProtectedRoute role="agent"><Suspense fallback={<main className="page">Loading agent tools…</main>}><AgentPanel /></Suspense></ProtectedRoute>} />

@@ -10,6 +10,7 @@
 ### Frontend
 1. Copy `frontend/.env.example` to `frontend/.env`.
 2. Run `cd frontend && npm install && npm run dev`.
+3. New customers can create an account at `/signup`; existing customers can sign in at `/`.
 
 Create an agent account directly in MongoDB and set `role: "agent"`; the register endpoint always creates `customer` accounts.
 
