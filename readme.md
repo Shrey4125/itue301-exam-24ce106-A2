@@ -12,7 +12,9 @@
 2. Run `cd frontend && npm install && npm run dev`.
 3. New customers can create an account at `/signup`; existing customers can sign in at `/`.
 
-Create an agent account directly in MongoDB and set `role: "agent"`; the register endpoint always creates `customer` accounts.
+Create an agent account through sign-up, then set its `role` to `"agent"` directly in MongoDB; the register endpoint always creates `customer` accounts. Agents can open `/agent` to review the parcel queue and advance each parcel one step through its delivery statuses.
+
+The agent queue uses `GET /api/v1/parcels/agent/queue`. Status changes use `PATCH /api/v1/parcels/:id/status` with the next allowed status in the request body. Both actions require an agent JWT.
 
 ## MongoDB Connection and Schemas
 
@@ -35,7 +37,7 @@ Run `npm run build` in `frontend`. Vite produces a separate chunk for `AgentPane
 | Build | Main JS bundle |
 |---|---|
 | Before lazy loading | 265.07 kB |
-| After lazy loading | 266.70 kB (main); 0.24 kB separate `AgentPanel` chunk |
+| After lazy loading | 275.04 kB (main); 4.81 kB separate `AgentPanel` chunk |
 
 Capture and include screenshots of the build chunk and Slow 3G DevTools Network request for submission.
 

@@ -34,6 +34,16 @@ router.get('/my', authGuard, authorize('customer', 'admin'), async (req, res, ne
   } catch (error) { next(error); }
 });
 
+router.get('/agent/queue', authGuard, authorize('agent'), async (req, res, next) => {
+  try {
+    const parcels = await Parcel.find()
+      .populate('customerId', 'name')
+      .populate('originHubId', 'name city')
+      .sort({ createdAt: -1 });
+    res.json({ success: true, parcels });
+  } catch (error) { next(error); }
+});
+
 router.patch('/:id/cancel', authGuard, async (req, res, next) => {
   try {
     const parcel = await Parcel.findById(req.params.id);
@@ -52,7 +62,7 @@ router.patch('/:id/status', authGuard, authorize('agent'), async (req, res, next
     if (!parcel) return res.status(404).json({ success: false, message: 'Parcel not found' });
     const current = FLOW.indexOf(parcel.status);
     const nextStatus = req.body.status;
-    if (!FLOW.includes(nextStatus) || FLOW.indexOf(nextStatus) !== current + 1) {
+    if (current < 0 || !FLOW.includes(nextStatus) || FLOW.indexOf(nextStatus) !== current + 1) {
       return res.status(400).json({ success: false, message: 'Status must move one step forward' });
     }
     parcel.status = nextStatus;
